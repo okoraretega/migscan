@@ -1,16 +1,25 @@
 # migscan
 
-A CLI that scans a directory of `.sql` files. It reads the directory, sorts files deterministically, and prints each file's name, size, and SHA-256 hash.
+A CLI that scans a directory of `.sql` migration files. It reads all `.sql` files, sorts them alphabetically, and displays their name, path, size, SHA-256 hash, and detected SQL operation type.
 
 ## Usage
 
 ```bash
-migscan ./migrations
+go run . scan ./migrations
 ```
+
+## Features
+
+- Scans a directory for `.sql` files
+- Sorts files alphabetically (deterministically)
+- Computes SHA-256 hash for each file
+- Detects the primary SQL operation: `CREATE_TABLE`, `ALTER_TABLE`, `DROP_TABLE`, or `UNKNOWN`
 
 ## Example output
 
 ```
-001_init.sql      1.2KB   a94f3c…
-002_users.sql     900B    12aa8e…
+Name | Path | Size | Operation
+----------------------------
+001_init.sql | ./migrations/001_init.sql | 1024 bytes | a94f3c1b... | CREATE_TABLE
+002_users.sql | ./migrations/002_users.sql | 900 bytes | 12aa8e5d... | ALTER_TABLE
 ```
