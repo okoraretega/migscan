@@ -22,7 +22,7 @@ func main() {
 
 	dirPath := os.Args[2]
 
-	allFiles := make([]MigrationFile, 0)
+	var allFiles []MigrationFile
 
 	if args1 != "scan" {
 		log.Fatal("Unknown command :", args1)
