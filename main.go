@@ -13,16 +13,6 @@ func main() {
 		log.Fatal("You need two arguments")
 	}
 
-	num := 7
-
-	switch {
-	case 1 == num:
-		fmt.Println("Hey")
-
-	default:
-		fmt.Println("Nooo")
-	}
-
 	args1 := os.Args[1]
 
 	dirPath := os.Args[2]
@@ -41,7 +31,7 @@ func main() {
 
 	for _, file := range files {
 
-		if strings.HasSuffix(file.Name(), "sql") {
+		if strings.HasSuffix(file.Name(), ".sql") {
 			allFiles = append(allFiles, file.Name())
 		}
 	}
@@ -52,5 +42,16 @@ func main() {
 
 	for _, item := range allFiles {
 		fmt.Println(item)
+	}
+
+	remember()
+}
+
+func remember() {
+	files, err := os.ReadDir("./migrations")
+	if err == nil {
+		fmt.Println(files)
+	} else {
+		fmt.Println(err)
 	}
 }
