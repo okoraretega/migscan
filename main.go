@@ -43,15 +43,4 @@ func main() {
 	for _, item := range allFiles {
 		fmt.Println(item)
 	}
-
-	remember()
-}
-
-func remember() {
-	files, err := os.ReadDir("./migrations")
-	if err == nil {
-		fmt.Println(files)
-	} else {
-		fmt.Println(err)
-	}
 }
