@@ -12,6 +12,30 @@ import (
 	"strings"
 )
 
+type MigrationFile struct {
+	Name      string
+	Path      string
+	Size      int64
+	Hash      string
+	Operation string
+}
+
+// Note: This would only check for the first operation in a file
+func dectetOperation(sql string) string {
+	s := strings.ToUpper(sql)
+
+	switch {
+	case strings.Contains(s, "CREATE TABLE"):
+		return "CREATE_TABLE"
+	case strings.Contains(s, "ALTER TABLE"):
+		return "ALTER_TABLE"
+	case strings.Contains(s, "DROP TABLE"):
+		return "DROP_TABLE"
+	default:
+		return "UNKNOWN"
+	}
+}
+
 func main() {
 
 	if len(os.Args) < 3 {
@@ -49,13 +73,21 @@ func main() {
 			log.Fatal("There was an error", err)
 		}
 
+		content, err := os.ReadFile(filepath.Join(dirPath, itemInfo.Name()))
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		operation := dectetOperation(string(content))
+
 		hash := computeFileHash(filepath.Join(dirPath, itemInfo.Name()))
 
 		filesToAppend := MigrationFile{
-			Name: itemInfo.Name(),
-			Path: filepath.Join(dirPath, itemInfo.Name()),
-			Size: itemInfo.Size(),
-			Hash: hash,
+			Name:      itemInfo.Name(),
+			Path:      filepath.Join(dirPath, itemInfo.Name()),
+			Size:      itemInfo.Size(),
+			Hash:      hash,
+			Operation: operation,
 		}
 		allFiles = append(allFiles, filesToAppend)
 	}
@@ -68,10 +100,10 @@ func main() {
 		return allFiles[i].Name < allFiles[j].Name
 	})
 
-	fmt.Println("Name | Path | Size")
+	fmt.Println("Name | Path | Size | Operation")
 	fmt.Println("----------------------------")
 	for _, item := range allFiles {
-		fmt.Printf("%s | %s | %d bytes  | %s \n", item.Name, item.Path, item.Size, item.Hash)
+		fmt.Printf("%s | %s | %d bytes  | %s | %s \n", item.Name, item.Path, item.Size, item.Hash, item.Operation)
 	}
 }
 
@@ -92,11 +124,4 @@ func computeFileHash(fileName string) string {
 	hash := hex.EncodeToString(hasher.Sum(nil))
 
 	return hash
-}
-
-type MigrationFile struct {
-	Name string
-	Path string
-	Size int64
-	Hash string
 }
